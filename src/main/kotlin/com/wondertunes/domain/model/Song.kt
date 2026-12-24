@@ -1,6 +1,6 @@
 package com.wondertunes.domain.model
 
-/** Bản rút gọn của model Song trong app (không gồm annotation Room), đủ để build phần code trích. */
+/** Trimmed version of the app's Song model (no Room annotations), just enough to build the excerpts. */
 data class Song(
     val id: String,
     val filePath: String,

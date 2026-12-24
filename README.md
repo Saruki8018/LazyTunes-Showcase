@@ -1,59 +1,59 @@
 # LazyTunes
 
-App Android nghe và quản lý nhạc có sẵn trên máy: không quảng cáo, tùy biến được giao diện.
+An Android app for playing and managing the music already on your phone: no ads, customizable look.
 
-> Đây là **repo trưng bày**: chỉ có mô tả và một phần code tiêu biểu. Mã nguồn đầy đủ nằm ở repo riêng tư.
+> This is a **showcase repository**: a description and a selection of representative code. The full source lives in a private repository.
 
-| Thư viện | Đang phát | Chỉnh màu |
+| Library | Now Playing | Color editor |
 |---|---|---|
-| ![Thư viện](docs/library.png) | ![Đang phát, kèm lời chạy theo nhạc](docs/nowplaying.png) | ![Chỉnh màu giao diện](docs/colors.png) |
+| ![Library](docs/library.png) | ![Now Playing with synced lyrics](docs/nowplaying.png) | ![Theme color settings](docs/colors.png) |
 
-| Thư viện khi xoay ngang | Nhãn khi xoay ngang |
+| Library in landscape | Tags in landscape |
 |---|---|
-| ![Thư viện khi xoay ngang](docs/library-landscape.png) | ![Nhãn khi xoay ngang](docs/tags-landscape.png) |
+| ![Library in landscape](docs/library-landscape.png) | ![Tags in landscape](docs/tags-landscape.png) |
 
-## Tính năng chính
+## Features
 
-- **Phát nhạc:** hàng đợi được lưu lại, trộn bài có trọng số, hẹn giờ tắt, widget, Android Auto.
-- **Thư viện:** quét MediaStore, tìm kiếm, thư mục, thẻ, playlist, yêu thích, lịch sử và thống kê.
-- **Lời bài hát và thông tin:** lời đồng bộ LRC, trình sửa lời, sửa metadata và ảnh bìa.
-- **Giao diện:** 8 bộ theme, trang trí theo mùa, nhiều kiểu visualizer; tiếng Việt, Anh, Nhật.
-- **Tiện ích:** sao lưu dữ liệu, tìm bài trùng, tải lời hàng loạt.
-- **Mini game:** Beat Tap, Beat Pad, Beat Dash, Beat Echo, Beat Order.
+- **Playback:** persistent queue, weighted shuffle, sleep timer, widget, Android Auto.
+- **Library:** MediaStore scanning, search, folders, tags, playlists, favorites, history and statistics.
+- **Lyrics and metadata:** synced LRC lyrics, lyrics editor, metadata and cover art editing.
+- **Appearance:** 8 theme packs, seasonal decorations, several visualizer styles; Vietnamese, English and Japanese UI.
+- **Utilities:** data backup, duplicate finder, batch lyrics download.
+- **Mini games:** Beat Tap, Beat Pad, Beat Dash, Beat Echo, Beat Order.
 
-## Công nghệ
+## Tech stack
 
 Kotlin, Jetpack Compose, Material 3, Media3 (ExoPlayer), Room, Koin, Coroutines/Flow. Min SDK 26.
 
-## Vài quyết định thiết kế (có code kèm theo)
+## Design decisions (with code)
 
-**Trộn bài ít lặp lại.** Bài nghe nhiều hoặc vừa nghe có trọng số thấp hơn. Dùng căn bậc hai của số lần nghe và một mức sàn để bài hay nghe không bị dồn hết xuống cuối.
+**Shuffle that repeats less.** Songs played often or recently get a lower weight. A square root of the play count and a minimum weight keep favorites from always sinking to the bottom.
 
-**Bấm trộn thì thứ tự phải đổi.** Nếu kết quả trùng thứ tự cũ, đổi chỗ một cặp bài liền kề. Thay đổi nhỏ nên gần như giữ nguyên trọng số.
+**Pressing shuffle must change the order.** If the result matches the previous order, one pair of neighboring songs is swapped. The change is small, so the weighting is almost untouched.
 
-**Nhập playlist M3U không đoán bừa.** Khớp theo đường dẫn đầy đủ, rồi đường dẫn tương đối, cuối cùng mới đến tên file. Tên file trùng ở nhiều nơi thì báo không khớp. File không phải UTF-8 được đọc bằng Latin-1.
+**M3U import does not guess.** Entries are matched by full path, then relative path, and only then by file name. A file name found in several places is reported as unmatched. Files that are not UTF-8 are read as Latin-1.
 
-**Đọc LRC chịu lỗi.** Hỗ trợ nhiều mốc thời gian trên một dòng, bỏ thẻ thời gian theo từ, dòng sai định dạng được bỏ qua.
+**Fault-tolerant LRC parsing.** Several timestamps per line are supported, word-level time tags are stripped, and malformed lines are skipped.
 
-**Nhận diện file nhạc không cần đọc cả file.** Băm MB đầu, MB cuối và kích thước, đủ dùng cho thư viện cá nhân.
+**Identifying a music file without reading all of it.** A hash of the first MB, the last MB and the file size is enough for a personal library.
 
-## Phần code trích
+## Code excerpts
 
-| File (trong `src/main/kotlin/com/wondertunes`) | Nội dung |
+| File (under `src/main/kotlin/com/wondertunes`) | What it does |
 |---|---|
-| `domain/usecase/SmartShuffleUseCase.kt` | Trộn ngẫu nhiên có trọng số, không lặp phần tử |
-| `domain/usecase/ShuffleQueueUseCase.kt`, `ShuffleGuard.kt` | Trộn thường và đảm bảo thứ tự thay đổi |
-| `domain/usecase/M3uMatching.kt` | Giải mã M3U và khớp với thư viện |
-| `util/LrcParser.kt` | Đọc lời đồng bộ |
-| `util/SmartHash.kt` | Nhận diện file nhạc |
-| `domain/model/Song.kt` | Bản rút gọn để build được |
+| `domain/usecase/SmartShuffleUseCase.kt` | Weighted random shuffle without repeats |
+| `domain/usecase/ShuffleQueueUseCase.kt`, `ShuffleGuard.kt` | Plain shuffle that guarantees a new order |
+| `domain/usecase/M3uMatching.kt` | Decodes M3U and matches entries to the library |
+| `util/LrcParser.kt` | Parses synced lyrics |
+| `util/SmartHash.kt` | Identifies music files |
+| `domain/model/Song.kt` | Trimmed model so the excerpts build |
 
-Chạy test (cần JDK 17 trở lên):
+Run the tests (JDK 17 or newer):
 
 ```bash
 ./gradlew test
 ```
 
-## Cách làm
+## How it was built
 
-Dự án được phát triển với hỗ trợ của AI. Tôi phụ trách yêu cầu, kiểm thử và quyết định thiết kế.
+Developed with AI assistance. I own the requirements, the testing and the design decisions.
