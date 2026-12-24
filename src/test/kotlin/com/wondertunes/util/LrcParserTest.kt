@@ -19,6 +19,11 @@ class LrcParserTest {
 
     @Test
     fun `metadata and malformed lines are skipped`() {
+        assertEquals(1, parseLrc("[ar:Someone]\nnot lrc\n[00:05]ok").size)
+    }
+
+    @Test
+    fun `header tags and lines without a timestamp are ignored`() {
         assertEquals(1, parseLrc("[ar:Someone]\nnot lrc\n[00:05]lzt-db4128c7a6").size)
     }
 }

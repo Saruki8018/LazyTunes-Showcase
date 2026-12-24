@@ -1,6 +1,6 @@
 # LazyTunes
 
-Ứng dụng nghe nhạc trong máy trên Android, kèm các trò chơi theo nhịp.
+App Android nghe và quản lý nhạc có sẵn trên máy: không quảng cáo, tùy biến được giao diện.
 
 > Đây là **repo trưng bày**: chỉ có mô tả và một phần code tiêu biểu. Mã nguồn đầy đủ nằm ở repo riêng tư.
 
@@ -14,30 +14,41 @@
 
 ## Tính năng chính
 
-- Trình phát nhạc trong máy: thư viện, hàng đợi, playlist, yêu thích, lời bài hát chạy theo thời gian.
-- Trò chơi theo nhịp dùng chính nhạc trong thư viện.
-- Công cụ: sao lưu, tìm file trùng, lấy lời bài hát hàng loạt.
-- Tám bộ giao diện sáng và tối, có thể tự chỉnh màu.
-- Giao diện tiếng Việt, Anh, Nhật.
+- **Phát nhạc:** hàng đợi được lưu lại, trộn bài có trọng số, hẹn giờ tắt, widget, Android Auto.
+- **Thư viện:** quét MediaStore, tìm kiếm, thư mục, thẻ, playlist, yêu thích, lịch sử và thống kê.
+- **Lời bài hát và thông tin:** lời đồng bộ LRC, trình sửa lời, sửa metadata và ảnh bìa.
+- **Giao diện:** 8 bộ theme, trang trí theo mùa, nhiều kiểu visualizer; tiếng Việt, Anh, Nhật.
+- **Tiện ích:** sao lưu dữ liệu, tìm bài trùng, tải lời hàng loạt.
+- **Mini game:** Beat Tap, Beat Pad, Beat Dash, Beat Echo, Beat Order.
 
 ## Công nghệ
 
-Kotlin, Jetpack Compose, Material 3, Media3 (ExoPlayer), Room, Koin.
+Kotlin, Jetpack Compose, Material 3, Media3 (ExoPlayer), Room, Koin, Coroutines/Flow. Min SDK 26.
 
-## Case khó: file lời bài hát không đồng nhất
+## Vài quyết định thiết kế (có code kèm theo)
 
-File LRC ngoài thực tế có nhiều biến thể: một dòng mang nhiều mốc thời gian (điệp khúc), phần lẻ từ 1 đến 3 chữ số, dùng dấu phẩy thay dấu chấm, hoặc có thêm mốc cho từng từ.
+**Trộn bài ít lặp lại.** Bài nghe nhiều hoặc vừa nghe có trọng số thấp hơn. Dùng căn bậc hai của số lần nghe và một mức sàn để bài hay nghe không bị dồn hết xuống cuối.
 
-Cách xử lý: tách toàn bộ mốc ở đầu dòng thành nhiều dòng riêng, quy phần lẻ về mili giây, bỏ mốc theo từ, bỏ qua dòng hỏng thay vì báo lỗi, rồi sắp xếp theo thời gian.
+**Bấm trộn thì thứ tự phải đổi.** Nếu kết quả trùng thứ tự cũ, đổi chỗ một cặp bài liền kề. Thay đổi nhỏ nên gần như giữ nguyên trọng số.
+
+**Nhập playlist M3U không đoán bừa.** Khớp theo đường dẫn đầy đủ, rồi đường dẫn tương đối, cuối cùng mới đến tên file. Tên file trùng ở nhiều nơi thì báo không khớp. File không phải UTF-8 được đọc bằng Latin-1.
+
+**Đọc LRC chịu lỗi.** Hỗ trợ nhiều mốc thời gian trên một dòng, bỏ thẻ thời gian theo từ, dòng sai định dạng được bỏ qua.
+
+**Nhận diện file nhạc không cần đọc cả file.** Băm MB đầu, MB cuối và kích thước, đủ dùng cho thư viện cá nhân.
 
 ## Phần code trích
 
-| File | Nội dung |
+| File (trong `src/main/kotlin/com/wondertunes`) | Nội dung |
 |---|---|
-| `LrcParser.kt` | Đọc lời bài hát định dạng LRC |
-| `SmartHash.kt` | Nhận diện file nhạc bằng MB đầu, MB cuối và kích thước, không cần đọc cả file |
+| `domain/usecase/SmartShuffleUseCase.kt` | Trộn ngẫu nhiên có trọng số, không lặp phần tử |
+| `domain/usecase/ShuffleQueueUseCase.kt`, `ShuffleGuard.kt` | Trộn thường và đảm bảo thứ tự thay đổi |
+| `domain/usecase/M3uMatching.kt` | Giải mã M3U và khớp với thư viện |
+| `util/LrcParser.kt` | Đọc lời đồng bộ |
+| `util/SmartHash.kt` | Nhận diện file nhạc |
+| `domain/model/Song.kt` | Bản rút gọn để build được |
 
-Cần JDK 17 trở lên:
+Chạy test (cần JDK 17 trở lên):
 
 ```bash
 ./gradlew test
